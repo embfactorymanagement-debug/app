@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EFM — এমব্রয়ডারি ফ্যাক্টরি ম্যানেজমেন্ট (প্রোটোটাইপ v2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="title logo">EFM <span>·</span> <span class="en" style="font-size:14px;font-weight:400">AS Embroidery</span></div>
+  <button class="badge-sync" id="syncBadge" title="সিঙ্ক অবস্থা">✓ সিঙ্ক হয়েছে</button>
+  <button class="btn small" id="setupBtn" type="button">সেটআপ</button>
+  <div class="pwrap">
+    <div class="avatar" id="avatar" role="button" tabindex="0" aria-label="প্রোফাইল মেনু">আ</div>
+    <div class="pmenu" id="pMenu" hidden>
+      <button data-pm="profile" type="button">প্রোফাইল</button>
+      <button data-pm="settings" type="button">সেটিংস</button>
+      <button data-pm="view" type="button">স্টাফ ভিউ (ডেমো)</button>
+      <button data-pm="logout" type="button">লগআউট</button>
+    </div>
+  </div>
+</header>
+
+<div class="tiles" id="tiles">
+  <button class="tile t-dash" data-sec="dash">ড্যাশবোর্ড</button>
+  <button class="tile t-staff" data-group="sub-staff">স্টাফ</button>
+  <button class="tile t-prod" data-group="sub-prod">প্রোডাকশন</button>
+  <button class="tile t-party" data-group="sub-party">বাকি</button>
+  <button class="tile t-manage" data-group="sub-manage">ব্যবস্থাপনা</button>
+  <button class="tile t-attn" data-sec="attn">নজরে <span class="count" id="attnCount2">০</span></button>
+</div>
+<div class="subpanel" id="sub-staff">
+  <button data-sec="staff">কর্মচারী</button>
+  <button data-sec="att">হাজিরা</button>
+  <button data-sec="adv">অগ্রিম</button>
+  <button data-sec="salary">বেতন</button>
+</div>
+<div class="subpanel" id="sub-prod">
+  <button data-sec="prod">প্রোডাকশন এন্ট্রি</button>
+  <button data-sec="rates">মেশিন ও রেট</button>
+  <button data-sec="cost">প্রোডাকশন খরচ</button>
+</div>
+<div class="subpanel" id="sub-party">
+  <button data-sec="party">পার্টি ও বাকি</button>
+  <button data-sec="supp">সাপ্লায়ার ও মজুদ</button>
+</div>
+<div class="subpanel" id="sub-manage">
+  <button data-sec="device">অ্যাটেনডেন্স ডিভাইস</button>
+  <button data-sec="sms">SMS ওয়ালেট</button>
+  <button data-sec="users">ব্যবহারকারী ও অনুমতি</button>
+  <button data-sec="plan">মূল্য ও প্যাকেজ</button>
+</div>
+
+<div class="layout">
+  <nav class="side" id="nav">
+    <button data-sec="dash" class="active top">ড্যাশবোর্ড</button>
+    <details open><summary>লোকবল</summary>
+      <button data-sec="staff">কর্মচারী</button>
+      <button data-sec="att">হাজিরা</button>
+      <button data-sec="adv">অগ্রিম</button>
+      <button data-sec="salary">বেতন</button>
+    </details>
+    <details open><summary>উৎপাদন</summary>
+      <button data-sec="prod">প্রোডাকশন এন্ট্রি</button>
+      <button data-sec="rates">মেশিন ও রেট</button>
+      <button data-sec="cost">প্রোডাকশন খরচ</button>
+    </details>
+    <details><summary>হিসাব ও বাকি</summary>
+      <button data-sec="party">পার্টি ও বাকি</button>
+      <button data-sec="supp">সাপ্লায়ার ও মজুদ</button>
+    </details>
+    <details><summary>ব্যবস্থাপনা</summary>
+      <button data-sec="device">অ্যাটেনডেন্স ডিভাইস</button>
+      <button data-sec="sms">SMS ওয়ালেট</button>
+      <button data-sec="users">ব্যবহারকারী ও অনুমতি</button>
+      <button data-sec="plan">মূল্য ও প্যাকেজ</button>
+    </details>
+    <button data-sec="attn" class="top">নজরে আনুন <span class="count" id="attnCount">0</span></button>
+  </nav>
+
+  <main>
+
+    <!-- ড্যাশবোর্ড -->
+    <section class="section show" id="sec-dash">
+      <div class="hero">
+        <h2>আজকের অবস্থা</h2>
+        <div class="hint" style="color:#fff;opacity:.85">শুক্রবার, ১১ ডিসেম্বর ২০২৬ · দিন শিফট</div>
+      </div>
+      <div class="stats">
+        <div class="card stat"><div class="label">মোট কর্মচারী</div><div class="val" id="dStaff">—</div></div>
+        <div class="card stat"><div class="label">আজ উপস্থিত</div><div class="val" id="dPresent">—</div></div>
+        </div>
+      <div class="block-title">আজকের প্রোডাকশন — মেশিন অনুযায়ী</div>
+      <div class="mach-grid" id="dMach"></div>
+      <div class="stats-spacer"><div></div>
+      </div>
+      <h2>দ্রুত কাজ</h2>
+      <div class="toolbar">
+        <button class="btn" data-go="att">আজকের হাজিরা</button>
+        <button class="btn" data-go="prod">প্রোডাকশন এন্ট্রি</button>
+        <button class="btn secondary" data-go="party">চালান যোগ</button>
+      </div>
+      <div class="notice warn">SMS ব্যালেন্স কম: মাত্র ৪০টি SMS বাকি (ব্যালেন্স ১২ টাকা)। রিচার্জ করুন।</div>
+    </section>
+
+    <!-- কর্মচারী -->
+    <section class="section" id="sec-staff">
+      <h1>কর্মচারী</h1>
+      <p class="hint">শুধু মালিক ও যাদের "বেতন দেখা" অনুমতি আছে, তারা বেতন দেখতে পারবেন।</p>
+      <div class="toolbar">
+        <button class="btn" id="sAddTop" type="button">+ নতুন কর্মচারী</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>কোড</th><th>নাম</th><th>পদবি</th><th class="num">মাসিক বেতন</th></tr></thead>
+        <tbody id="staffTbl"></tbody>
+      </table></div>
+    </section>
+
+    <!-- হাজিরা -->
+    <section class="section" id="sec-att">
+      <h1>দৈনিক হাজিরা</h1>
+      <div class="toolbar">
+        <label><span class="hint">তারিখ</span><br><input type="date" id="attDate" value="2026-12-11" style="min-height:44px;width:auto"></label>
+        <span class="sp"></span>
+        <span class="pill pending" id="attPending" style="display:none">সিঙ্ক হয়নি</span>
+      </div>
+      <p class="hint">আজকের হাজিরা এখনই বদলানো যাবে। আগের দিনের হাজিরা বদলাতে অ্যাডমিনের অনুমোদন লাগবে।</p>
+      <div class="table-wrap"><table class="att-tbl">
+        <thead><tr><th>নাম ও শিফট</th><th class="num">উপস্থিত</th><th class="num">অনুপস্থিত</th></tr></thead>
+        <tbody id="attTbl"></tbody>
+      </table></div>
+      <div class="toolbar" style="margin-top:12px">
+        <button class="btn" id="attSave">সেভ করুন</button>
+        <button class="btn secondary" id="attReqBtn" hidden>অ্যাডমিনের কাছে সংশোধন অনুরোধ</button>
+        <span class="hint" id="attMsg"></span>
+      </div>
+    </section>
+
+    <!-- বেতন -->
+    <section class="section" id="sec-salary">
+      <h1>মাসিক বেতন — ডিসেম্বর ২০২৬</h1>
+      <div class="table-wrap"><table class="salary-tbl">
+        <thead><tr><th>নাম</th><th class="num">বেতন</th><th class="num">কর্তন</th><th class="num">নিট</th><th></th></tr></thead>
+        <tbody id="salTbl"></tbody>
+      </table></div>
+    </section>
+
+    <!-- অগ্রিম -->
+    <section class="section" id="sec-adv">
+      <h1>অগ্রিম</h1>
+      <p class="hint">অগ্রিম ঋণ নয়। প্রতি মাসের বেতন থেকে কিস্তিতে কাটবে, শেষ কিস্তিতে বাকি শূন্য।</p>
+      <div class="card">
+        <h3>নতুন অগ্রিম</h3>
+        <div class="row">
+          <label class="field"><span>কর্মচারী</span><select id="advStaff"></select></label>
+          <label class="field"><span>পরিমাণ (টাকা)</span><input id="advAmt" type="number" value="6000" min="1"></label>
+          <label class="field"><span>কিস্তির সংখ্যা</span><input id="advInst" type="number" value="3" min="1"></label>
+        </div>
+        <p>মাসিক কর্তন: <b id="advMonthly">—</b> টাকা</p>
+        <button class="btn" id="advSave">অগ্রিম সেভ করুন</button>
+      </div>
+      <h2>চলমান অগ্রিম</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>নাম</th><th>তারিখ</th><th class="num">মোট</th><th class="num">মাসিক কর্তন</th><th class="num">বাকি</th><th>অবস্থা</th></tr></thead>
+        <tbody id="advTbl"></tbody>
+      </table></div>
+    </section>
+
+    <!-- প্রোডাকশন -->
+    <section class="section" id="sec-prod">
+      <h1>প্রোডাকশন এন্ট্রি</h1>
+      <div class="card">
+        <div class="row">
+          <label class="field"><span>তারিখ</span><input id="pDate" type="date" value="2026-12-12"></label>
+          <label class="field"><span>মেশিন</span><select id="pMach"></select></label>
+        </div>
+        <div class="row">
+          <label class="field"><span>অপারেটর</span><select id="pOp"></select></label>
+          <label class="field"><span>হেলপার</span><select id="pHelp"><option value="">নো হেল্পার</option></select></label>
+        </div>
+        <div class="row">
+          <label class="field"><span>মোট স্টিচ</span><input id="pSt" type="number" value="6000000" min="1"></label>
+          <label class="field"><span>শিফট</span><select><option>দিন</option><option>রাত</option></select></label>
+        </div>
+        <div class="callout" style="margin:8px 0">
+          <div>মোট স্টিচ: <b id="pTotal">—</b></div>
+          <div>বিল: <b id="pBill" class="pos">—</b> টাকা <span class="pill est">অনুমান — সিঙ্কের পর সার্ভার নিশ্চিত করবে</span></div>
+        </div>
+        <button class="btn" id="pSave">এন্ট্রি সেভ করুন</button>
+      </div>
+      <h2>এই মাসের প্রোডাকশন</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>মেশিন</th><th>অপারেটর</th><th class="num">মোট</th></tr></thead>
+        <tbody id="monthTbl"></tbody>
+      </table></div>
+      <details class="month-detail"><summary>পুরো মাসের এন্ট্রি দেখুন</summary>
+        <div class="table-wrap"><table>
+          <thead><tr><th>তারিখ</th><th>মেশিন</th><th>শিফট</th><th>অপারেটর</th><th class="num">স্টিচ</th></tr></thead>
+          <tbody id="monthDetail"></tbody>
+        </table></div>
+      </details>
+      <h2>আজকের এন্ট্রি</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>মেশিন</th><th>অপারেটর</th><th>তারিখ</th><th class="num">মোট স্টিচ</th><th class="num">বিল (টাকা)</th><th>সিঙ্ক</th></tr></thead>
+        <tbody id="prodTbl"></tbody>
+      </table></div>
+      <p class="hint">এন্ট্রি বদলানো বা মোছা শুধু অনলাইনে হবে (অফলাইনে নতুন এন্ট্রি দেওয়া যাবে)।</p>
+    </section>
+
+    <!-- মেশিন ও রেট -->
+    <!-- স্টাফ ভিউ -->
+    <section class="section" id="sec-me">
+      <h1>আমার পেজ</h1>
+      <div class="toolbar">
+        <button class="btn small" data-mt="me-own" type="button">আমার তথ্য</button>
+        <button class="btn small secondary" data-mt="me-att" type="button">হাজিরা</button>
+        <button class="btn small secondary" data-mt="me-prod" type="button">প্রোডাকশন</button>
+      </div>
+      <div class="sp-pane" id="me-own">
+        <div class="card"><div class="label">নাম</div><div class="val" id="meName">—</div><p class="hint" id="meInfo"></p></div>
+        <div class="grid" style="margin-top:12px">
+          <div class="card stat"><div class="label">এই মাসের বেতন (নিট)</div><div class="val pos" id="meNet">—</div></div>
+          <div class="card stat"><div class="label">অগ্রিম বাকি</div><div class="val neg" id="meAdv">—</div></div>
+          <div class="card stat"><div class="label">এই মাসে উপস্থিত</div><div class="val" id="mePresent">—</div></div>
+          <div class="card stat"><div class="label">এই মাসে অনুপস্থিত</div><div class="val" id="meAbsent">—</div></div>
+        </div>
+        <div class="toolbar" style="margin-top:14px"><button class="btn secondary" id="meReport" type="button">ভুল আছে? মালিককে জানান</button></div>
+      </div>
+      <div class="sp-pane" id="me-att" hidden>
+        <div class="toolbar"><label><span class="hint">তারিখ</span><br><input type="date" id="meAttDate" value="2026-12-11" style="min-height:44px;width:auto"></label></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>নাম</th><th>শিফট</th><th>অবস্থা</th></tr></thead>
+          <tbody id="meAttTbl"></tbody>
+        </table></div>
+      </div>
+      <div class="sp-pane" id="me-prod" hidden>
+        <div class="toolbar"><label><span class="hint">তারিখ</span><br><input type="date" id="meProdDate" value="2026-12-11" style="min-height:44px;width:auto"></label></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>মেশিন</th><th>অপারেটর</th><th>শিফট</th><th class="num">স্টিচ</th></tr></thead>
+          <tbody id="meProdTbl"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- সেটআপ (মালিক/অ্যাডমিন) -->
+    <section class="section" id="sec-setup">
+      <h1>সেটআপ</h1>
+      <p class="hint">শুধু মালিক ও অ্যাডমিন এখানে বদল করতে পারবেন।</p>
+      <div class="toolbar">
+        <button class="btn small" data-sp="sp-machine" type="button">মেশিন</button>
+        <button class="btn small secondary" data-sp="sp-staff" type="button">স্টাফ</button>
+      </div>
+      <div class="sp-pane" id="sp-machine">
+      <div class="toolbar"><button class="btn small" id="mAdd">+ নতুন মেশিন</button></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>মেশিন</th><th class="num">হেড</th><th>অবস্থা</th><th></th></tr></thead>
+        <tbody id="mTbl"></tbody>
+      </table></div>
+      </div>
+      <div class="sp-pane" id="sp-staff" hidden>
+        <div class="toolbar"><button class="btn small" id="sAdd" type="button">+ নতুন স্টাফ</button></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>কোড</th><th>নাম</th><th>পদবি</th><th class="num">বেতন</th><th></th></tr></thead>
+          <tbody id="stfTbl"></tbody>
+        </table></div>
+      </div>
+      <h2>আরও সেটআপ</h2>
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px">
+        <button class="card link-card" data-sec="users" type="button"><b>ব্যবহারকারী ও অনুমতি</b><span class="hint">কে কী দেখবে ও করবে</span></button>
+        <button class="card link-card" data-sec="device" type="button"><b>অ্যাটেনডেন্স ডিভাইস</b><span class="hint">ফিঙ্গারপ্রিন্ট যন্ত্র যুক্ত করা</span></button>
+        <button class="card link-card" data-sec="rates" type="button"><b>রেট</b><span class="hint">ফ্ল্যাট, সিকোয়েন্স, কর্ড</span></button>
+      </div>
+    </section>
+
+    <section class="section" id="sec-rates">
+      <h1>মেশিন ও রেট</h1>
+      <div class="grid">
+        <div class="card"><h3>রেট (প্রতি ১০০০ স্টিচ)</h3>
+          <div>ফ্ল্যাট: ০.৬০ টাকা</div><div>সিকোয়েন্স: ০.৮০ টাকা</div><div>কর্ড: ১.২০ টাকা</div>
+          <p class="hint">শুধু মালিক বদলাতে পারবেন। পুরোনো বিল পুরোনো রেটেই থাকবে।</p>
+        </div>
+        <div class="card"><h3>রেট ক্যালকুলেটর</h3>
+          <label class="field"><span>মোট স্টিচ</span><input id="rcSt" type="number" value="6000000"></label>
+          <div>বিল: <b id="rcBill" class="pos">—</b> টাকা (ফ্ল্যাট)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- পার্টি ও বাকি -->
+    <section class="section" id="sec-party">
+      <h1>পার্টি ও বাকি</h1>
+      <div class="toolbar">
+        <button class="btn" id="btnInv">+ নতুন চালান</button>
+        <button class="btn secondary" id="btnPay">+ পেমেন্ট নিন</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th class="hide-m">কোড</th><th>পার্টি</th><th class="hide-m">মোবাইল</th><th class="num">মোট চালান</th><th class="num">পরিশোধ</th><th class="num">বাকি</th><th></th></tr></thead>
+        <tbody id="partyTbl"></tbody>
+      </table></div>
+      <h2 id="ledgerTitle">খতিয়ান</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>তারিখ</th><th>ধরন</th><th class="num">টাকা</th><th class="num">বাকি</th><th>SMS</th></tr></thead>
+        <tbody id="ledgerTbl"><tr><td colspan="5" class="muted">একটি পার্টি বেছে নিন</td></tr></tbody>
+      </table></div>
+      <p class="hint">চালান বা পেমেন্ট সেভ হলে পার্টির মোবাইলে SMS যাবে। মোবাইল না থাকলে "SMS যায়নি: মোবাইল নেই"।</p>
+    </section>
+
+    <!-- সাপ্লায়ার ও মজুদ -->
+    <section class="section" id="sec-supp">
+      <h1>সাপ্লায়ার ও কাঁচামাল</h1>
+      <div class="grid">
+        <div class="card"><h3>সাপ্লায়ার বাকি</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>সাপ্লায়ার</th><th class="num">বাকি</th></tr></thead>
+            <tbody>
+              <tr><td>রহিম সুতা ভান্ডার</td><td class="num neg">৮,৫০০</td></tr>
+              <tr><td>মেসার্স কাপড় ঘর</td><td class="num neg">৪,২০০</td></tr>
+            </tbody></table></div>
+          <p class="hint">সাপ্তাহিক পেমেন্ট সাধারণ পেমেন্ট এন্ট্রি হিসেবে রেকর্ড হবে।</p>
+        </div>
+        <div class="card"><h3>কাঁচামাল মজুদ</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>আইটেম</th><th>একক</th><th class="num">মজুদ</th></tr></thead>
+            <tbody>
+              <tr><td>সুতা</td><td>কেজি</td><td class="num">৪৫</td></tr>
+              <tr><td>কাপড়</td><td>মিটার</td><td class="num">১২০</td></tr>
+              <tr><td>স্ট্যাবিলাইজার</td><td>রোল</td><td class="num">৬</td></tr>
+            </tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- খরচ -->
+    <section class="section" id="sec-cost">
+      <h1>প্রোডাকশন খরচ</h1>
+      <div class="table-wrap"><table>
+        <thead><tr><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th class="num">টাকা</th></tr></thead>
+        <tbody>
+          <tr><td>০৮ ডিসেম্বর</td><td>বিদ্যুৎ</td><td>মাসের বিল (অগ্রিম)</td><td class="num">১৮,৫০০</td></tr>
+          <tr><td>০১ ডিসেম্বর</td><td>ভাড়া</td><td>কারখানা ভাড়া</td><td class="num">৬৫,০০০</td></tr>
+          <tr><td>০৫ ডিসেম্বর</td><td>মেরামত</td><td>M02 সুই বদল</td><td class="num">১,২০০</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- SMS ওয়ালেট -->
+    <section class="section" id="sec-sms">
+      <h1>SMS ওয়ালেট</h1>
+      <div class="grid">
+        <div class="card stat"><div class="label">ব্যালেন্স</div><div class="val" id="smsBal">১২.০০ টাকা</div></div>
+        <div class="card stat"><div class="label">বাকি SMS</div><div class="val" id="smsCnt">৪০</div></div>
+        <div class="card stat"><div class="label">প্রতি SMS</div><div class="val">০.৩০ টাকা</div></div>
+      </div>
+      <div class="card">
+        <h3>টপ-আপ (বিকাশ)</h3>
+        <div class="row">
+          <label class="field"><span>টাকা (ন্যূনতম ১০)</span><input id="topAmt" type="number" value="50" min="10"></label>
+          <button class="btn" id="topBtn">বিকাশে টপ-আপ</button>
+        </div>
+        <div class="notice warn" id="topOffline" style="display:none">ইন্টারনেট নেই। পেমেন্ট ইন্টারনেট ছাড়া হবে না।</div>
+        <p class="hint">প্রতি SMS ০.৩০ টাকা। ব্যালেন্স শেষ হলে SMS বন্ধ হবে এবং মালিক, ম্যানেজার, হিসাব রক্ষক তিনজনই নোটিফিকেশন পাবেন।</p>
+      </div>
+      <h2>SMS ইতিহাস</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>তারিখ</th><th>কাকে</th><th>ধরন</th><th>অবস্থা</th><th class="num">খরচ</th></tr></thead>
+        <tbody id="smsTbl"></tbody>
+      </table></div>
+    </section>
+
+    <!-- ব্যবহারকারী ও অনুমতি -->
+    <section class="section" id="sec-users">
+      <h1>ব্যবহারকারী ও অনুমতি</h1>
+      <p class="hint">অনুমতি টিক দিয়ে ঠিক হবে। ভূমিকা (ম্যানেজার, হিসাব রক্ষক) শুধু শুরুর ডিফল্ট। শুধু মালিক অনুমতি বদলাতে পারবেন।</p>
+      <div id="permTbl" class="perm-list"></div>
+      <div class="toolbar" style="margin-top:12px">
+        <button class="btn" data-toast="নতুন ব্যবহারকারী (ডেমো): SMS আমন্ত্রণ যাবে">+ নতুন ব্যবহারকারী</button>
+      </div>
+    </section>
+
+    <!-- মূল্য ও প্যাকেজ -->
+    <section class="section" id="sec-plan">
+      <h1>মূল্য ও প্যাকেজ</h1>
+      <p class="hint">প্রথম ৩ মাস বিনামূল্যে। কর্মী সংখ্যা অনুযায়ী মাসিক মূল্য। বাৎসরিক প্ল্যানে ১০% ছাড়, প্লাটিনামের বাৎসরিকে ২০%।</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>কর্মী সংখ্যা</th><th class="num">মাসিক</th><th class="num">বাৎসরিক (ছাড়সহ)</th></tr></thead>
+        <tbody>
+          <tr><td>৫০-এর কম</td><td class="num">১৫০</td><td class="num">১,৬২০</td></tr>
+          <tr><td>৫০ – ২০০-এর কম</td><td class="num">২০০</td><td class="num">২,১৬০</td></tr>
+          <tr><td>২০০ – ৫০০</td><td class="num">৩০০</td><td class="num">৩,২৪০</td></tr>
+          <tr><td>৫০০-এর বেশি (প্লাটিনাম)</td><td class="num">৫০০</td><td class="num">৪,৮০০</td></tr>
+        </tbody>
+      </table></div>
+      <div class="card" style="margin-top:12px">
+        <h3>আপনার প্ল্যান</h3>
+        <p>ট্রায়াল বাকি: <b>৮৯ দিন</b> · কর্মী: <b>১৫</b> · স্তর: <b>৫০-এর কম</b></p>
+        <button class="btn" data-toast="বিকাশ অটো-পেমেন্ট (ডেমো)">মাসিক অটো-পেমেন্ট সেটআপ</button>
+        <button class="btn secondary" data-toast="বাৎসরিক পেমেন্ট (ডেমো)">বাৎসরিক নিন (১০% ছাড়)</button>
+      </div>
+    </section>
+
+    <!-- নজরে আনুন -->
+    <section class="section" id="sec-attn">
+      <h1>নজরে আনুন</h1>
+      <p class="hint">অফলাইনে করা এন্ট্রি সার্ভারে বাতিল হলে বা দ্বন্দ্ব হলে এখানে আসবে। কিছু বাদ যায় না।</p>
+      <div id="attnList"></div>
+    </section>
+
+    <!-- অ্যাটেনডেন্স ডিভাইস -->
+    <section class="section" id="sec-device">
+      <h1>অ্যাটেনডেন্স ডিভাইস</h1>
+      <div class="notice warn">ডিভাইস এখনো যুক্ত নয়। ম্যানুয়াল টিক দিয়েই হাজিরা চলবে।</div>
+      <div class="card">
+        <h3>স্বয়ংক্রিয় হাজিরার নিয়ম (পরিকল্পনা)</h3>
+        <ul>
+          <li>কর্মী ফ্যাক্টরিতে ঢুকে আঙুলের ছাপ দিলে (পাঞ্চ) → স্বয়ংক্রিয়ভাবে <b>উপস্থিত</b>।</li>
+          <li>শিফট শুরুর পর নির্দিষ্ট সময়ের মধ্যে পাঞ্চ না থাকলে → স্বয়ংক্রিয়ভাবে <b>অনুপস্থিত</b>।</li>
+          <li>ম্যানুয়াল টিক দিয়ে যেকোনো স্বয়ংক্রিয় ফল বদলানো যাবে, এবং বদল রেকর্ড হবে।</li>
+        </ul>
+        <div class="row">
+          <label class="field"><span>দিন শিফট শুরু</span><input value="০৯:০০" disabled></label>
+          <label class="field"><span>অনুপস্থিত গণ্য হবে শুরুর পর</span><input value="০১ ঘণ্টা পর" disabled></label>
+        </div>
+        <button class="btn" data-toast="ডিভাইস যুক্ত করার ধাপ (ডেমো)">ডিভাইস যুক্ত করুন</button>
+      </div>
+    </section>
+
+    <!-- সেটিংস -->
+    <section class="section" id="sec-settings">
+      <h1>সেটিংস</h1>
+      <div class="card">
+        <h3>থিম</h3>
+        <div class="toolbar">
+          <button class="btn secondary small" data-theme="light">লাইট</button>
+          <button class="btn secondary small" data-theme="dark">ডার্ক</button>
+          <button class="btn ghost small" data-theme="auto">ফোনের সেটিংস অনুসরণ</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>ডেমো: অফলাইন মোড</h3>
+        <p class="hint">এই সুইচে ইন্টারনেট বন্ধ/চালু দেখানো হবে। সিঙ্ক অবস্থা বদলাবে।</p>
+        <button class="btn" id="offlineToggle">ইন্টারনেট বন্ধ করুন</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<dialog id="mDlg">
+  <h3 id="mTitle">নতুন মেশিন</h3>
+  <label class="field"><span>মেশিন নম্বর</span><input id="mNo" placeholder="যেমন M05"></label>
+  <label class="field"><span>হেড সংখ্যা</span><input id="mHeads" type="number" min="1"></label>
+  <label class="field"><span>অবস্থা</span><select id="mActive"><option value="on">চলছে</option><option value="off">নিষ্ক্রিয়</option></select></label>
+  <p class="hint">হেড সংখ্যা বদলালে রেকর্ড থাকবে। মেশিন মুছে ফেলা হয় না, শুধু নিষ্ক্রিয় করা যায়।</p>
+  <div class="toolbar">
+    <button class="btn" id="mSave">সেভ করুন</button>
+    <button class="btn ghost" data-close>বাতিল</button>
+  </div>
+</dialog>
+
+<dialog id="sDlg">
+  <h3 id="sTitle">নতুন স্টাফ</h3>
+  <label class="field"><span>নাম</span><input id="sName"></label>
+  <label class="field"><span>পদবি</span><select id="sDesig"><option>অপারেটর</option><option>হেলপার</option><option>QC ম্যানেজার</option><option>সুপারভাইজার</option></select></label>
+  <label class="field"><span>মাসিক বেতন (টাকা)</span><input id="sSalary" type="number" min="0"></label>
+  <label class="field"><span>মোবাইল (ঐচ্ছিক)</span><input id="sMobile" inputmode="numeric"></label>
+  <p class="hint">চাকরি ছাড়লে পুরোনো বেতন, হাজিরা ও প্রোডাকশনের হিসাব থাকবে।</p>
+  <div class="toolbar">
+    <button class="btn" id="sSave">সেভ করুন</button>
+    <button class="btn secondary" id="sLeave" hidden>চাকরি ছাড়া করুন</button>
+    <button class="btn ghost" data-close>বাতিল</button>
+  </div>
+</dialog>
+
+<dialog id="rDlg">
+  <h3>ভুল জানান</h3>
+  <label class="field"><span>তারিখ</span><input type="date" id="rDate" value="2026-12-11"></label>
+  <label class="field"><span>কী ভুল</span><textarea id="rNote" rows="3" placeholder="যেমন: ১০ ডিসেম্বর হাজিরা ভুল"></textarea></label>
+  <p class="hint">মালিকের কাছে নোটিফিকেশন যাবে। আপনার তথ্য নিজে বদলাবে না।</p>
+  <div class="toolbar">
+    <button class="btn" id="rSend">পাঠান</button>
+    <button class="btn ghost" data-close>বাতিল</button>
+  </div>
+</dialog>
+
+<dialog id="payDlg">
+  <h3 id="payTitle">বেতন পেমেন্ট</h3>
+  <p class="muted" id="payInfo"></p>
+  <label class="field"><span>পরিশোধের পরিমাণ (টাকা)</span><input id="payAmt" type="number"></label>
+  <div class="sms-preview" id="paySms"></div>
+  <div class="toolbar">
+    <button class="btn" id="paySave">সেভ ও SMS পাঠান</button>
+    <button class="btn ghost" data-close>বাতিল</button>
+  </div>
+</dialog>
+
+<dialog id="partyDlg">
+  <h3 id="partyDlgTitle">নতুন চালান</h3>
+  <label class="field"><span>পার্টি</span><select id="partySel"></select></label>
+  <label class="field"><span>মালের মূল্য (টাকা)</span><input id="partyVal" type="number" value="100000"></label>
+  <label class="field"><span>এখন পেয়েছি (টাকা)</span><input id="partyPaid" type="number" value="70000"></label>
+  <div class="sms-preview" id="partySms"></div>
+  <div class="toolbar">
+    <button class="btn" id="partySave">সেভ ও SMS পাঠান</button>
+    <button class="btn ghost" data-close>বাতিল</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
